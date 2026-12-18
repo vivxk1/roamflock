@@ -4,6 +4,8 @@ RoamFlock helps travellers discover trips, meet a group, and commit when they ar
 
 The app includes trip previews, itineraries, guest limits, commitments, confirmed attendance records, group chat, traveller profiles, shared photos, packing lists, budgets, expenses, and private report review.
 
+Start with [Project status](PROJECT_STATUS.md) for completed features, pending checks, and the suggested first task.
+
 ## Run locally
 
 Install Flutter with Dart 3.14.2 or a compatible later Dart 3 release, then run these commands from the project folder.
