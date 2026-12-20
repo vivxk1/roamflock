@@ -4,7 +4,7 @@ RoamFlock helps travellers discover trips, meet a group, and commit when they ar
 
 The app includes trip previews, itineraries, guest limits, commitments, confirmed attendance records, group chat, traveller profiles, shared photos, packing lists, budgets, expenses, and private report review.
 
-Start with [Project status](PROJECT_STATUS.md) for completed features, pending checks, and the suggested first task.
+Start with [Project status](PROJECT_STATUS.md) for completed features, pending checks, and where to resume.
 
 ## Run locally
 
@@ -27,9 +27,9 @@ flutter test
 flutter build web
 ```
 
-## Work together
+## Save your work
 
-Create a branch for each change and open a pull request for review before merging into `main`. Include a short description of the behavior you changed and how you checked it.
+Keep each feature on a separate branch while testing it. Push the branch to GitHub to back it up before merging into `main`.
 
 Database changes belong in a new, dated SQL migration under `supabase/migrations`. Coordinate with the project owner before applying migrations to the shared Supabase project. The existing project already has its earlier migrations applied.
 

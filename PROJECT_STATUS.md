@@ -1,6 +1,6 @@
 # RoamFlock project status
 
-Updated December 20, 2026.
+Updated December 21, 2026.
 
 RoamFlock helps travellers discover a trip, meet its group, and commit when they are ready to go. Vivek has been testing the app with two accounts. The current demo trip is Goa 2027.
 
@@ -43,15 +43,13 @@ The remaining live check is to use two accounts to remove a guest, verify joinin
 - Add shareable links for individual trips.
 - Run the real-organizer walkthrough near launch, as Vivek requested.
 
-## Sanket's suggested first task
+## Where to resume
 
-Add filters to Discover for starting city, travel style, and trips with places available.
+Vivek is developing RoamFlock solo. The next steps are in order.
 
-The existing trip-name/destination search should work together with those filters. Add a Clear filters action and keep private trips hidden.
-
-Use a branch such as `feature/discover-filters`. Open a pull request with screenshots and the checks you ran. Vivek will review it before merging.
-
-The repository currently has no enforced branch-protection or review rules. The branch-and-pull-request workflow is the team's agreed process.
+1. Check whether the host-controls migration has already been applied to Supabase. If needed, apply it once. Use a test trip and two accounts to verify removal, blocked rejoining, and permission to rejoin.
+2. Save the tested host controls to GitHub from the local branch `feature/host-member-controls`.
+3. Add Discover filters for starting city, travel style, and available places. Combine filters with the existing trip name and destination search. Filter before pagination so matches on later pages are included. Keep private trips hidden, support clearing filters, and check empty results and joining on a phone.
 
 ## First walkthrough
 
