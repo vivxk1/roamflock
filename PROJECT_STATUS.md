@@ -1,6 +1,6 @@
 # RoamFlock project status
 
-Updated December 18, 2026.
+Updated December 20, 2026.
 
 RoamFlock helps travellers discover a trip, meet its group, and commit when they are ready to go. Vivek has been testing the app with two accounts. The current demo trip is Goa 2027.
 
@@ -28,13 +28,17 @@ RoamFlock helps travellers discover a trip, meet its group, and commit when they
 
 Attendance percentages use guest-trip outcomes agreed by both the host and traveller. Early withdrawals, cancellations, and conflicting reports stay out of the percentage.
 
-The report inbox records review notes and resolved or dismissed outcomes. Account blocking and host removal of disruptive members remain future work.
+The report inbox records review notes and resolved or dismissed outcomes. Account-wide blocking remains future work.
+
+Host member controls have been implemented and locally tested. Apply `supabase/migrations/20261218000000_host_member_controls.sql` to the shared backend before testing them in the app. In a hosted trip, open Trip group → Manage members. Only the host can remove a current guest or allow a removed guest to rejoin. Removal frees a place, blocks rejoining that trip, and revokes new group, chat, profile and album access unless another shared trip or reviewer permission independently grants access. Previously issued photo links can remain usable for up to five minutes, and already downloaded content cannot be recalled. Future commitments are withdrawn; confirmed past attendance is preserved. Allow rejoining restores permission only, so the traveller must join again subject to listing and capacity.
+
+The remaining live check is to use two accounts to remove a guest, verify joining is rejected, allow rejoining, and join again. These controls are trip-specific; global account bans and member blocking are separate future work.
 
 ## Remaining before launch
 
 - Check the whole experience on phones, including forms, chat, and photo uploads.
 - Complete the real password-recovery email test.
-- Decide and implement how to handle disruptive members.
+- Apply the host-controls migration and complete its two-account walkthrough.
 - Publish the web app and configure its production authentication redirects.
 - Add shareable links for individual trips.
 - Run the real-organizer walkthrough near launch, as Vivek requested.
@@ -68,6 +72,7 @@ Report review is available only to the designated reviewer account. Database adm
 | `lib/trips.dart` | Trip forms, detail screens, guest limits, and preferences |
 | `lib/community.dart` | Discover, search, previews, membership, and group screens |
 | `lib/attendance.dart` | Commitments, headcounts, and attendance history |
+| `lib/member_controls.dart` | Host-only guest removal and permission to rejoin |
 | `lib/trip_chat.dart` | Group messages |
 | `lib/photo_archive.dart` | Photo uploads, gallery, and removal |
 | `lib/traveller_profile.dart` | Traveller profiles and profile photos |

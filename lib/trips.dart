@@ -15,6 +15,7 @@ part 'budget.dart';
 part 'community.dart';
 part 'trip_chat.dart';
 part 'attendance.dart';
+part 'member_controls.dart';
 
 typedef TripData = Map<String, dynamic>;
 

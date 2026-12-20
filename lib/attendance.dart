@@ -50,8 +50,12 @@ class GroupAttendance extends StatefulWidget {
     required this.store,
     required this.tripId,
     required this.originalPeople,
+    this.memberControls,
+    this.onMembershipChanged,
   });
   final AttendanceData store;
+  final MemberControlsData? memberControls;
+  final VoidCallback? onMembershipChanged;
   final String tripId;
   final List<TripData> originalPeople;
   @override
@@ -112,6 +116,32 @@ class _GroupAttendanceState extends State<GroupAttendance> {
             const Text('Guest count excludes the host.'),
             const SizedBox(height: 8),
           ],
+          if (data?['is_host'] == true &&
+              (widget.memberControls != null ||
+                  widget.store is AttendanceStore))
+            OutlinedButton.icon(
+              icon: const Icon(Icons.manage_accounts_outlined),
+              label: const Text('Manage members'),
+              onPressed: saving
+                  ? null
+                  : () async {
+                      await Navigator.of(context).push<void>(
+                        MaterialPageRoute(
+                          builder: (_) => MemberControlsScreen(
+                            store:
+                                widget.memberControls ??
+                                MemberControlsStore(
+                                  (widget.store as AttendanceStore).client,
+                                ),
+                            trip: widget.tripId,
+                          ),
+                        ),
+                      );
+                      if (!mounted) return;
+                      refresh();
+                      widget.onMembershipChanged?.call();
+                    },
+            ),
           for (final person in people)
             ListTile(
               onTap: person['id'] is String && widget.store is AttendanceStore

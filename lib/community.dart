@@ -535,6 +535,7 @@ class _GroupScreenState extends State<_GroupScreen> {
                       store: store,
                       tripId: widget.tripId,
                       originalPeople: (trip['people'] as List).cast<TripData>(),
+                      onMembershipChanged: reload,
                     )
                   else
                     for (final person
