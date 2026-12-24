@@ -49,7 +49,7 @@ The remaining live check is to use two accounts to remove a guest, verify joinin
 Vivek is developing RoamFlock solo. The next steps are in order.
 
 1. Check whether the host-controls migration has already been applied to Supabase. If needed, apply it once. Use a test trip and two accounts to verify removal, blocked rejoining, and permission to rejoin. The host-controls code is already saved on `main` and `origin/main`.
-2. Review the `feature/discover-filters` branch, push it to GitHub to back it up, and check Discover filters on a phone with the two test accounts before merging into `main`.
+2. The `feature/discover-filters` branch is pushed to GitHub as a backup. Check Discover filters on a phone with the two test accounts before merging into `main`.
 3. Add shareable links for individual trips.
 
 ## First walkthrough
