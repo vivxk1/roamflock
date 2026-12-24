@@ -4,6 +4,46 @@ bool _tripIsFull(TripData trip) =>
     trip['guest_limit'] != null &&
     (trip['guest_count'] as int? ?? 0) >= (trip['guest_limit'] as int);
 
+DateTime _calendarDay(DateTime value) =>
+    DateTime.utc(value.year, value.month, value.day);
+
+DateTime? _tripDay(String? value) {
+  final parsed = DateTime.tryParse(value ?? '');
+  return parsed == null ? null : _calendarDay(parsed);
+}
+
+bool _tripMatchesFilters(
+  TripData trip, {
+  required String city,
+  required String? style,
+  required bool availableOnly,
+  required int? maxPaise,
+  required DateTime? from,
+  required DateTime? to,
+}) {
+  if (city.isNotEmpty &&
+      !(trip['starting_city'] as String? ?? '').toLowerCase().contains(city)) {
+    return false;
+  }
+  if (style != null && trip['travel_style'] != style) return false;
+  if (availableOnly && _tripIsFull(trip)) return false;
+  if (maxPaise != null && (trip['expected_max_paise'] as num?) == null) {
+    return false;
+  }
+  if (maxPaise != null && (trip['expected_max_paise'] as num) > maxPaise) {
+    return false;
+  }
+  final start = _tripDay(trip['start_date'] as String?);
+  final end = _tripDay(trip['end_date'] as String?);
+  if (from != null && (start == null || start.isBefore(_calendarDay(from)))) {
+    return false;
+  }
+  if (to != null && (end == null || end.isAfter(_calendarDay(to)))) {
+    return false;
+  }
+  return true;
+}
+
 String _guestPlaces(TripData trip) {
   final limit = trip['guest_limit'] as int?;
   if (limit == null) return 'No guest limit';
@@ -81,6 +121,12 @@ class _CommunityScreenState extends State<CommunityScreen> {
   late bool joined = widget.joined;
   final search = TextEditingController();
   String query = '';
+  final city = TextEditingController();
+  final budget = TextEditingController();
+  String? style;
+  bool availableOnly = false;
+  DateTime? dateFrom;
+  DateTime? dateTo;
   int offset = 0;
   bool busy = false;
   late Future<List<TripData>> trips = widget.store.feed(joined, query, offset);
@@ -88,14 +134,109 @@ class _CommunityScreenState extends State<CommunityScreen> {
   @override
   void dispose() {
     search.dispose();
+    city.dispose();
+    budget.dispose();
     super.dispose();
   }
 
   void reload() {
-    final next = widget.store.feed(joined, query, offset);
+    final next = loadTrips();
     setState(() {
       trips = next;
     });
+  }
+
+  String appliedCity = '';
+  int? appliedBudget;
+  String? appliedStyle;
+  bool appliedAvailable = false;
+  DateTime? appliedFrom;
+  DateTime? appliedTo;
+  bool get hasFilters =>
+      appliedCity.isNotEmpty ||
+      appliedStyle != null ||
+      appliedAvailable ||
+      appliedBudget != null ||
+      appliedFrom != null ||
+      appliedTo != null;
+
+  void applyFilters() {
+    final value = budget.text.trim();
+    final maxPaise = value.isEmpty ? null : _parsePaise(value);
+    if (value.isNotEmpty && maxPaise == null) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Enter a rupee amount with up to 2 decimal places.'),
+        ),
+      );
+      return;
+    }
+    appliedCity = city.text.trim().toLowerCase();
+    appliedBudget = maxPaise;
+    appliedStyle = style;
+    appliedAvailable = availableOnly;
+    appliedFrom = dateFrom;
+    appliedTo = dateTo;
+    offset = 0;
+    reload();
+  }
+
+  Future<List<TripData>> loadTrips() async {
+    if (!hasFilters) return widget.store.feed(joined, query, offset);
+    final matches = <TripData>[];
+    var sourceOffset = 0;
+    final target = offset;
+    while (true) {
+      final rows = await widget.store.feed(joined, query, sourceOffset);
+      for (final trip in rows.take(pageSize)) {
+        if (!_tripMatchesFilters(
+          trip,
+          city: appliedCity,
+          style: appliedStyle,
+          availableOnly: appliedAvailable,
+          maxPaise: appliedBudget,
+          from: appliedFrom,
+          to: appliedTo,
+        )) {
+          continue;
+        }
+        matches.add(trip);
+        if (matches.length >= target + pageSize + 1) break;
+      }
+      if (matches.length >= target + pageSize + 1 || rows.length <= pageSize) {
+        break;
+      }
+      sourceOffset += pageSize;
+    }
+    return matches.skip(target).take(pageSize + 1).toList();
+  }
+
+  void clearFilters() {
+    city.clear();
+    budget.clear();
+    style = null;
+    availableOnly = false;
+    dateFrom = null;
+    dateTo = null;
+    applyFilters();
+  }
+
+  Future<void> pickDate(bool from) async {
+    final selected = await showDatePicker(
+      context: context,
+      initialDate: (from ? dateFrom : dateTo) ?? DateTime.now(),
+      firstDate: DateTime(1900),
+      lastDate: DateTime(2100),
+    );
+    if (!mounted || selected == null) return;
+    if (from) {
+      dateFrom = selected;
+      if (dateTo != null && dateTo!.isBefore(selected)) dateTo = null;
+    } else {
+      dateTo = selected;
+      if (dateFrom != null && dateFrom!.isAfter(selected)) dateFrom = null;
+    }
+    applyFilters();
   }
 
   void submitSearch() {
@@ -254,7 +395,7 @@ class _CommunityScreenState extends State<CommunityScreen> {
                         offset = 0;
                         query = '';
                         search.clear();
-                        reload();
+                        clearFilters();
                       },
               ),
               const SizedBox(height: 16),
@@ -273,6 +414,85 @@ class _CommunityScreenState extends State<CommunityScreen> {
                   ),
                 ),
               ),
+              if (!joined)
+                ExpansionTile(
+                  title: const Text('Filter trips'),
+                  children: [
+                    TextField(
+                      controller: city,
+                      decoration: const InputDecoration(
+                        labelText: 'Starting city',
+                      ),
+                    ),
+                    DropdownButtonFormField<String>(
+                      key: ValueKey(style),
+                      initialValue: style ?? '',
+                      decoration: const InputDecoration(
+                        labelText: 'Travel style',
+                      ),
+                      items: [
+                        const DropdownMenuItem<String>(
+                          value: '',
+                          child: Text('Any style'),
+                        ),
+                        for (final entry in _travelStyles.entries)
+                          DropdownMenuItem(
+                            value: entry.key,
+                            child: Text(entry.value),
+                          ),
+                      ],
+                      onChanged: (value) =>
+                          setState(() => style = value == '' ? null : value),
+                    ),
+                    SwitchListTile(
+                      title: const Text('Available places only'),
+                      value: availableOnly,
+                      onChanged: (value) =>
+                          setState(() => availableOnly = value),
+                    ),
+                    TextField(
+                      controller: budget,
+                      keyboardType: const TextInputType.numberWithOptions(
+                        decimal: true,
+                      ),
+                      decoration: const InputDecoration(
+                        labelText: 'Maximum budget per guest (₹)',
+                      ),
+                    ),
+                    Wrap(
+                      children: [
+                        TextButton(
+                          onPressed: () => pickDate(true),
+                          child: Text(
+                            dateFrom == null
+                                ? 'Start on or after'
+                                : 'From ${MaterialLocalizations.of(context).formatCompactDate(dateFrom!)}',
+                          ),
+                        ),
+                        TextButton(
+                          onPressed: () => pickDate(false),
+                          child: Text(
+                            dateTo == null
+                                ? 'End on or before'
+                                : 'Until ${MaterialLocalizations.of(context).formatCompactDate(dateTo!)}',
+                          ),
+                        ),
+                      ],
+                    ),
+                    Wrap(
+                      children: [
+                        FilledButton(
+                          onPressed: applyFilters,
+                          child: const Text('Apply filters'),
+                        ),
+                        TextButton(
+                          onPressed: clearFilters,
+                          child: const Text('Clear filters'),
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
               const SizedBox(height: 12),
               if (!joined)
                 const Text(
@@ -304,7 +524,9 @@ class _CommunityScreenState extends State<CommunityScreen> {
                     children: [
                       if (rows.isEmpty)
                         Text(
-                          query.isNotEmpty
+                          hasFilters
+                              ? 'No trips match your filters. Try clearing them.'
+                              : query.isNotEmpty
                               ? 'No trips match your search.'
                               : joined
                               ? 'You haven’t joined any trips yet.'

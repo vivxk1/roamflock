@@ -1,6 +1,6 @@
 # RoamFlock project status
 
-Updated December 21, 2026.
+Updated December 24, 2026.
 
 RoamFlock helps travellers discover a trip, meet its group, and commit when they are ready to go. Vivek has been testing the app with two accounts. The current demo trip is Goa 2027.
 
@@ -25,6 +25,7 @@ RoamFlock helps travellers discover a trip, meet its group, and commit when they
 
 - Attendance history and rating have automated checks. A completed real trip has yet to be used for the complete host-and-traveller confirmation flow.
 - Password recovery has request, callback, expired-link, and new-password checks. The real email-to-new-login flow still needs confirmation from Vivek.
+- Discover filters for starting city, travel style, available places, maximum budget per guest, and trip dates have automated widget checks. They combine with the name and destination search, filter before pagination so matches on later pages are included, keep private trips hidden, and support clearing filters. A live two-account check on a phone is still pending.
 
 Attendance percentages use guest-trip outcomes agreed by both the host and traveller. Early withdrawals, cancellations, and conflicting reports stay out of the percentage.
 
@@ -36,7 +37,7 @@ The remaining live check is to use two accounts to remove a guest, verify joinin
 
 ## Remaining before launch
 
-- Check the whole experience on phones, including forms, chat, and photo uploads.
+- Check the whole experience on phones, including forms, Discover filters, chat, and photo uploads.
 - Complete the real password-recovery email test.
 - Apply the host-controls migration and complete its two-account walkthrough.
 - Publish the web app and configure its production authentication redirects.
@@ -47,9 +48,9 @@ The remaining live check is to use two accounts to remove a guest, verify joinin
 
 Vivek is developing RoamFlock solo. The next steps are in order.
 
-1. Check whether the host-controls migration has already been applied to Supabase. If needed, apply it once. Use a test trip and two accounts to verify removal, blocked rejoining, and permission to rejoin.
-2. Save the tested host controls to GitHub from the local branch `feature/host-member-controls`.
-3. Add Discover filters for starting city, travel style, and available places. Combine filters with the existing trip name and destination search. Filter before pagination so matches on later pages are included. Keep private trips hidden, support clearing filters, and check empty results and joining on a phone.
+1. Check whether the host-controls migration has already been applied to Supabase. If needed, apply it once. Use a test trip and two accounts to verify removal, blocked rejoining, and permission to rejoin. The host-controls code is already saved on `main` and `origin/main`.
+2. Review the `feature/discover-filters` branch, push it to GitHub to back it up, and check Discover filters on a phone with the two test accounts before merging into `main`.
+3. Add shareable links for individual trips.
 
 ## First walkthrough
 
