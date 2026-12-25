@@ -11,6 +11,7 @@ import 'traveller_profile.dart';
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   final resetLink = kIsWeb && isPasswordResetLink(Uri.base) ? Uri.base : null;
+  final sharedTrip = kIsWeb ? sharedTripIdFrom(Uri.base) : null;
   await Supabase.initialize(
     authOptions: FlutterAuthClientOptions(
       detectSessionInUri: resetLink == null,
@@ -18,15 +19,22 @@ Future<void> main() async {
     url: 'https://nrxavcfiodljnslpnftn.supabase.co',
     publishableKey: 'sb_publishable_eljdl85mUOSmQEDzxWCcIg_HI0v9hbK',
   );
-  runApp(MyApp(client: Supabase.instance.client, resetLink: resetLink));
+  runApp(
+    MyApp(
+      client: Supabase.instance.client,
+      resetLink: resetLink,
+      sharedTripId: sharedTrip,
+    ),
+  );
 }
 
 const forest = Color(0xFF0E3B2E);
 const mist = Color(0xFFE1F4EA);
 
 class MyApp extends StatelessWidget {
-  const MyApp({super.key, this.client, this.resetLink});
+  const MyApp({super.key, this.client, this.resetLink, this.sharedTripId});
   final Uri? resetLink;
+  final String? sharedTripId;
   final SupabaseClient? client;
 
   @override
@@ -44,7 +52,7 @@ class MyApp extends StatelessWidget {
         : PasswordRecoveryHost(
             store: PasswordRecoveryStore(client!),
             link: resetLink,
-            child: SessionGate(client: client!),
+            child: SessionGate(client: client!, sharedTripId: sharedTripId),
           ),
   );
 }
@@ -283,8 +291,9 @@ class Emblem extends CustomPainter {
 }
 
 class SessionGate extends StatelessWidget {
-  const SessionGate({super.key, required this.client});
+  const SessionGate({super.key, required this.client, this.sharedTripId});
   final SupabaseClient client;
+  final String? sharedTripId;
 
   @override
   Widget build(BuildContext context) {
@@ -296,7 +305,7 @@ class SessionGate extends StatelessWidget {
         if (user == null) return const WelcomeScreen();
         final name = user.userMetadata?['full_name']?.toString().trim() ?? '';
         final community = CommunityStore(client);
-        return Scaffold(
+        final home = Scaffold(
           appBar: AppBar(
             title: const Text('RoamFlock'),
             actions: [
@@ -605,6 +614,13 @@ class SessionGate extends StatelessWidget {
             ),
           ),
         );
+        return sharedTripId == null
+            ? home
+            : SharedTripOpener(
+                tripId: sharedTripId,
+                store: community,
+                child: home,
+              );
       },
     );
   }

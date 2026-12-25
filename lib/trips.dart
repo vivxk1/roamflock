@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:math';
 
+import 'package:flutter/services.dart' show Clipboard, ClipboardData, SystemNavigator;
 import 'photo_archive.dart';
 import 'traveller_profile.dart';
 import 'reporting.dart';
@@ -217,7 +218,17 @@ class _TripDetailsState extends State<_TripDetails> {
   Widget build(BuildContext context) => Scaffold(
     appBar: AppBar(
       title: const Text('Trip details'),
-      actions: [TextButton(onPressed: edit, child: const Text('Edit trip'))],
+      actions: [
+        TextButton(onPressed: edit, child: const Text('Edit trip')),
+        TextButton(
+          onPressed: () => showTripShareLink(
+            context,
+            trip['id'] as String,
+            name: trip['name'] as String?,
+          ),
+          child: const Text('Share link'),
+        ),
+      ],
     ),
     body: SafeArea(
       child: Align(
