@@ -14,6 +14,264 @@ String _guestPlaces(TripData trip) {
       : '$remaining ${remaining == 1 ? 'place' : 'places'} left · $joined / $limit guests';
 }
 
+/// Builds the shareable link for one trip. Opening it previews the trip.
+String tripShareLink(String tripId, {Uri? base}) {
+  final origin = base ?? Uri.base;
+  return origin
+      .replace(path: '/', queryParameters: {'trip': tripId})
+      .toString();
+}
+
+/// Reads the trip id carried by a shared link, when there is one.
+String? sharedTripIdFrom(Uri uri) {
+  final id = uri.queryParameters['trip']?.trim();
+  return id == null || id.isEmpty ? null : id;
+}
+
+class TripPreviewOutcome {
+  const TripPreviewOutcome({required this.trip, required this.joinRequested});
+  final TripData? trip;
+  final bool joinRequested;
+}
+
+/// Shows the read-only preview of a trip and reports whether the traveller
+/// asked to join it.
+Future<TripPreviewOutcome> showTripPreview(
+  BuildContext context,
+  CommunityData store,
+  String tripId,
+) async {
+  var preview = store.preview(tripId);
+  TripData? loaded;
+  final join = await showDialog<bool>(
+    context: context,
+    builder: (dialog) => StatefulBuilder(
+      builder: (context, update) => FutureBuilder<TripData?>(
+        future: preview,
+        builder: (context, result) {
+          final ready = result.connectionState == ConnectionState.done;
+          final details = ready ? result.data : null;
+          if (ready) loaded = details;
+          return AlertDialog(
+            title: Text(details?['name'] ?? 'Trip preview'),
+            scrollable: true,
+            content: !ready
+                ? const LinearProgressIndicator()
+                : result.hasError
+                ? TextButton(
+                    onPressed: () {
+                      final next = store.preview(tripId);
+                      update(() {
+                        preview = next;
+                      });
+                    },
+                    child: const Text('Couldn’t load the preview. Retry'),
+                  )
+                : details == null
+                ? const Text('This trip is no longer listed in Discover.')
+                : Column(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(details['destination']),
+                      Text(
+                        _savedDates(context, details) ??
+                            'Dates to be decided',
+                      ),
+                      Text('Hosted by ${details['host_name']}'),
+                      Text(_guestPlaces(details)),
+                      for (final detail in _tripPreferences(details))
+                        Text(detail),
+                      const SizedBox(height: 16),
+                      Text(
+                        'Itinerary',
+                        style: Theme.of(context).textTheme.titleMedium,
+                      ),
+                      if ((details['activities'] as List).isEmpty)
+                        const Text('No activities planned yet.'),
+                      for (final activity in details['activities'])
+                        ListTile(
+                          contentPadding: EdgeInsets.zero,
+                          title: Text(activity['name']),
+                          subtitle: Text(
+                            MaterialLocalizations.of(context).formatFullDate(
+                              DateTime.parse(activity['activity_date']),
+                            ),
+                          ),
+                        ),
+                      const SizedBox(height: 12),
+                      const Text(
+                        'Join to meet the group and see its photos. You can commit to going separately from the group screen.',
+                      ),
+                    ],
+                  ),
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.pop(dialog, false),
+                child: const Text('Close'),
+              ),
+              if (details != null)
+                FilledButton(
+                  onPressed: _tripIsFull(details)
+                      ? null
+                      : () => Navigator.pop(dialog, true),
+                  child: Text(
+                    _tripIsFull(details) ? 'Trip full' : 'Join group',
+                  ),
+                ),
+            ],
+          );
+        },
+      ),
+    ),
+  );
+  return TripPreviewOutcome(trip: loaded, joinRequested: join == true);
+}
+
+/// Shows the shareable link for one trip so it can be copied or sent on.
+Future<void> showTripShareLink(
+  BuildContext context,
+  String tripId, {
+  String? name,
+}) {
+  final link = tripShareLink(tripId);
+  return showDialog<void>(
+    context: context,
+    builder: (dialog) => AlertDialog(
+      title: const Text('Share this trip'),
+      content: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          if (name != null) ...[
+            Text(name),
+            const SizedBox(height: 8),
+          ],
+          SelectableText(link),
+          const SizedBox(height: 12),
+          const Text(
+            'Anyone with this link opens the trip preview and can join from there.',
+          ),
+        ],
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.pop(dialog),
+          child: const Text('Close'),
+        ),
+        FilledButton(
+          onPressed: () {
+            Navigator.pop(dialog);
+            unawaited(_copyLink(context, link));
+          },
+          child: const Text('Copy link'),
+        ),
+      ],
+    ),
+  );
+}
+
+Future<void> _copyLink(BuildContext context, String link) async {
+  var copied = false;
+  try {
+    await Clipboard.setData(ClipboardData(text: link));
+    copied = true;
+  } catch (_) {
+    // Copying is a convenience; the link stays visible either way.
+  }
+  if (!context.mounted) return;
+  ScaffoldMessenger.of(context).showSnackBar(
+    SnackBar(
+      content: Text(
+        copied ? 'Link copied.' : 'Copy the link from the message.',
+      ),
+    ),
+  );
+}
+
+/// Opens the trip carried by a shared link once the app is ready, then cleans
+/// the link out of the address bar.
+class SharedTripOpener extends StatefulWidget {
+  const SharedTripOpener({
+    super.key,
+    required this.tripId,
+    required this.store,
+    required this.child,
+  });
+  final String? tripId;
+  final CommunityData store;
+  final Widget child;
+
+  @override
+  State<SharedTripOpener> createState() => _SharedTripOpenerState();
+}
+
+class _SharedTripOpenerState extends State<SharedTripOpener> {
+  bool opened = false;
+
+  @override
+  void initState() {
+    super.initState();
+    if (widget.tripId != null) _open();
+  }
+
+  Future<void> _open() async {
+    if (opened || widget.tripId == null) return;
+    opened = true;
+    WidgetsBinding.instance.addPostFrameCallback((_) async {
+      if (!mounted) return;
+      final outcome = await showTripPreview(
+        context,
+        widget.store,
+        widget.tripId!,
+      );
+      if (!mounted) return;
+      if (outcome.joinRequested && outcome.trip != null) {
+        await _join();
+      }
+      await _clearLink();
+    });
+  }
+
+  Future<void> _join() async {
+    try {
+      await widget.store.membership(widget.tripId!, true);
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('You joined the trip.')),
+      );
+    } catch (error) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            error is PostgrestException && error.code == 'P0001'
+                ? error.message
+                : 'Couldn’t join the trip. Try again.',
+          ),
+        ),
+      );
+    }
+  }
+
+  Future<void> _clearLink() async {
+    try {
+      final base = Uri.base;
+      if (base.scheme != 'http' && base.scheme != 'https') return;
+      final query = Map<String, String>.of(base.queryParameters)..remove('trip');
+      await SystemNavigator.routeInformationUpdated(
+        uri: base.replace(queryParameters: query),
+        replace: true,
+      );
+    } catch (_) {
+      // Leaving the link in the address bar is harmless.
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) => widget.child;
+}
+
 abstract interface class CommunityData {
   Future<List<TripData>> feed(bool joined, String search, int offset);
   Future<void> membership(String tripId, bool join);
@@ -105,91 +363,13 @@ class _CommunityScreenState extends State<CommunityScreen> {
   }
 
   Future<void> previewTrip(TripData trip) async {
-    final tripId = trip['id'] as String;
-    var preview = widget.store.preview(tripId);
-    final join = await showDialog<bool>(
-      context: context,
-      builder: (dialog) => StatefulBuilder(
-        builder: (context, update) => FutureBuilder<TripData?>(
-          future: preview,
-          builder: (context, result) {
-            final ready = result.connectionState == ConnectionState.done;
-            final details = ready ? result.data : null;
-            return AlertDialog(
-              title: Text(details?['name'] ?? 'Trip preview'),
-              scrollable: true,
-              content: !ready
-                  ? const LinearProgressIndicator()
-                  : result.hasError
-                  ? TextButton(
-                      onPressed: () {
-                        final next = widget.store.preview(tripId);
-                        update(() {
-                          preview = next;
-                        });
-                      },
-                      child: const Text('Couldn’t load the preview. Retry'),
-                    )
-                  : details == null
-                  ? const Text('This trip is no longer listed in Discover.')
-                  : Column(
-                      mainAxisSize: MainAxisSize.min,
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(details['destination']),
-                        Text(
-                          _savedDates(context, details) ??
-                              'Dates to be decided',
-                        ),
-                        Text('Hosted by ${details['host_name']}'),
-                        Text(_guestPlaces(details)),
-                        for (final detail in _tripPreferences(details))
-                          Text(detail),
-                        const SizedBox(height: 16),
-                        Text(
-                          'Itinerary',
-                          style: Theme.of(context).textTheme.titleMedium,
-                        ),
-                        if ((details['activities'] as List).isEmpty)
-                          const Text('No activities planned yet.'),
-                        for (final activity in details['activities'])
-                          ListTile(
-                            contentPadding: EdgeInsets.zero,
-                            title: Text(activity['name']),
-                            subtitle: Text(
-                              MaterialLocalizations.of(context).formatFullDate(
-                                DateTime.parse(activity['activity_date']),
-                              ),
-                            ),
-                          ),
-                        const SizedBox(height: 12),
-                        const Text(
-                          'Join to meet the group and see its photos. You can commit to going separately from the group screen.',
-                        ),
-                      ],
-                    ),
-              actions: [
-                TextButton(
-                  onPressed: () => Navigator.pop(dialog, false),
-                  child: const Text('Close'),
-                ),
-                if (details != null)
-                  FilledButton(
-                    onPressed: _tripIsFull(details)
-                        ? null
-                        : () => Navigator.pop(dialog, true),
-                    child: Text(
-                      _tripIsFull(details) ? 'Trip full' : 'Join group',
-                    ),
-                  ),
-              ],
-            );
-          },
-        ),
-      ),
+    final outcome = await showTripPreview(
+      context,
+      widget.store,
+      trip['id'] as String,
     );
     if (!mounted) return;
-    if (join == true) {
+    if (outcome.joinRequested) {
       await changeMembership(trip);
     }
   }
@@ -376,6 +556,16 @@ class _CommunityScreenState extends State<CommunityScreen> {
                                               : 'Join trip',
                                         ),
                                       ),
+                                    TextButton(
+                                      onPressed: busy
+                                          ? null
+                                          : () => showTripShareLink(
+                                              context,
+                                              trip['id'] as String,
+                                              name: trip['name'] as String?,
+                                            ),
+                                      child: const Text('Share link'),
+                                    ),
                                   ],
                                 ),
                               ],
@@ -490,6 +680,18 @@ class _GroupScreenState extends State<_GroupScreen> {
                   Text(trip['destination']),
                   Text(_savedDates(context, trip) ?? 'Dates to be decided'),
                   Text(_guestPlaces(trip)),
+                  Align(
+                    alignment: Alignment.centerLeft,
+                    child: TextButton.icon(
+                      onPressed: () => showTripShareLink(
+                        context,
+                        widget.tripId,
+                        name: trip['name'] as String?,
+                      ),
+                      icon: const Icon(Icons.link),
+                      label: const Text('Share link'),
+                    ),
+                  ),
                   for (final detail in _tripPreferences(trip)) Text(detail),
                   if (widget.chat case final chat?)
                     Align(
