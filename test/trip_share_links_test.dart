@@ -57,6 +57,13 @@ void main() {
       ),
       'http://localhost:3000/?trip=trip-123',
     );
+    expect(
+      tripShareLink(
+        'trip-123',
+        base: Uri.parse('https://app.example/?sharecode=ABC'),
+      ),
+      'https://app.example/?trip=trip-123&sharecode=ABC',
+    );
   });
 
   test('A shared trip id is read from the link', () {

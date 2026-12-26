@@ -41,7 +41,7 @@ The remaining live check is to use two accounts to remove a guest, verify joinin
 - Check the whole experience on phones, including forms, Discover filters, chat, and photo uploads.
 - Complete the real password-recovery email test.
 - Complete the host-controls two-account walkthrough.
-- Publish the web app and configure its production authentication redirects.
+- Publish the web app and configure its production authentication redirects (the web build is published; the Supabase Auth redirect allowlist still needs the published URL).
 - Live-check shareable trip links on the published web app.
 - Run the real-organizer walkthrough near launch, as Vivek requested.
 
@@ -52,7 +52,7 @@ Vivek is developing RoamFlock solo. The next steps are in order.
 1. The host-controls migration is applied to the shared backend. Use a test trip and two accounts to verify removal, blocked rejoining, and permission to rejoin.
 2. Discover filters are merged into `main`. Check them on a phone with the two test accounts.
 3. Shareable trip links are merged into `main`. Check a shared link end to end on the published web app.
-4. Publish the web app and configure its production authentication redirects, then complete the real password-recovery email test.
+4. Add the published web app URL to Supabase Auth → URL Configuration → Redirect URLs, then complete the real password-recovery email test.
 5. Run the real-organizer walkthrough near launch, as Vivek requested.
 
 ## First walkthrough

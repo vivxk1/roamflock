@@ -51,6 +51,16 @@ void main() {
       isPasswordResetLink(Uri.parse('http://localhost:3000/?reset_password=1')),
       true,
     );
+    expect(
+      passwordResetRedirect(
+        Uri.parse('https://app.example/?sharecode=ABC&code=old'),
+      ),
+      'https://app.example/?reset_password=1&sharecode=ABC',
+    );
+    expect(
+      appAuthRedirect(Uri.parse('https://app.example/?sharecode=ABC&trip=t1')),
+      'https://app.example/?sharecode=ABC',
+    );
   });
   testWidgets(
     'Requesting a reset validates email and allows a failed request to retry',

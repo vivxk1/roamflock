@@ -10,10 +10,29 @@ bool isPasswordRecoveryType(String? type) =>
 
 bool isPasswordResetLink(Uri uri) =>
     uri.queryParameters['reset_password'] == '1';
-String passwordResetRedirect(Uri uri) =>
-    Uri.parse(uri.origin)
-        .replace(path: '/', queryParameters: {'reset_password': '1'})
-        .toString();
+/// The base app URL to return to after an email confirmation, keeping any
+/// platform access code needed to open the hosted web app.
+String appAuthRedirect(Uri uri) {
+  final query = <String, String>{};
+  final shareCode = uri.queryParameters['sharecode'];
+  if (shareCode != null && shareCode.isNotEmpty) {
+    query['sharecode'] = shareCode;
+  }
+  return Uri.parse(uri.origin)
+      .replace(path: '/', queryParameters: query)
+      .toString();
+}
+
+String passwordResetRedirect(Uri uri) {
+  final query = <String, String>{'reset_password': '1'};
+  final shareCode = uri.queryParameters['sharecode'];
+  if (shareCode != null && shareCode.isNotEmpty) {
+    query['sharecode'] = shareCode;
+  }
+  return Uri.parse(uri.origin)
+      .replace(path: '/', queryParameters: query)
+      .toString();
+}
 
 enum PasswordRecoveryEvent { recovered, signedOut }
 

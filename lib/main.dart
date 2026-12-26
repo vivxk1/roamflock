@@ -677,7 +677,7 @@ class _AccountScreenState extends State<AccountScreen> {
               email: email.text.trim(),
               password: password.text,
               data: {'full_name': name.text.trim()},
-              emailRedirectTo: kIsWeb ? Uri.base.origin : null,
+              emailRedirectTo: kIsWeb ? appAuthRedirect(Uri.base) : null,
             )
           : await auth.signInWithPassword(
               email: email.text.trim(),

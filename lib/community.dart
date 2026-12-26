@@ -57,9 +57,12 @@ String _guestPlaces(TripData trip) {
 /// Builds the shareable link for one trip. Opening it previews the trip.
 String tripShareLink(String tripId, {Uri? base}) {
   final origin = base ?? Uri.base;
-  return origin
-      .replace(path: '/', queryParameters: {'trip': tripId})
-      .toString();
+  final query = <String, String>{'trip': tripId};
+  final shareCode = origin.queryParameters['sharecode'];
+  if (shareCode != null && shareCode.isNotEmpty) {
+    query['sharecode'] = shareCode;
+  }
+  return origin.replace(path: '/', queryParameters: query).toString();
 }
 
 /// Reads the trip id carried by a shared link, when there is one.
