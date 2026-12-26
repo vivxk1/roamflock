@@ -52,6 +52,16 @@ void main() {
       true,
     );
     expect(
+      isPasswordResetLink(Uri.parse('http://localhost:3000/?reset_password=2')),
+      true,
+    );
+    expect(
+      isPasswordResetLink(
+        Uri.parse('https://app.example/?reset_password=2&cmdyzozyl=CODE'),
+      ),
+      true,
+    );
+    expect(
       passwordResetRedirect(
         Uri.parse('https://app.example/?sharecode=ABC&code=old'),
       ),
