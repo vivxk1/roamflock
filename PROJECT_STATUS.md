@@ -24,7 +24,7 @@ RoamFlock helps travellers discover a trip, meet its group, and commit when they
 ## Implemented and awaiting a full live check
 
 - Attendance history and rating have automated checks. A completed real trip has yet to be used for the complete host-and-traveller confirmation flow.
-- Password recovery has request, callback, expired-link, and new-password checks. The real email-to-new-login flow still needs confirmation from Vivek.
+- Password recovery has request, callback, expired-link, and new-password checks. The real email-to-new-login flow was confirmed working smoothly on the published web app on December 26, 2026.
 - Discover filters for starting city, travel style, available places, maximum budget per guest, and trip dates have automated widget checks. They combine with the name and destination search, filter before pagination so matches on later pages are included, keep private trips hidden, and support clearing filters. A live two-account check on a phone is still pending.
 - Shareable trip links have automated checks. Every trip has a link that carries its id, the link opens the trip preview for the person who receives it, and joining from that preview works. The link still needs a live check on the published web app.
 
@@ -39,10 +39,8 @@ The remaining live check is to use two accounts to remove a guest, verify joinin
 ## Remaining before launch
 
 - Check the whole experience on phones, including forms, Discover filters, chat, and photo uploads.
-- Complete the real password-recovery email test.
 - Complete the host-controls two-account walkthrough.
-- Publish the web app and configure its production authentication redirects (the web build is published; the Supabase Auth redirect allowlist still needs the published URL).
-- Live-check shareable trip links on the published web app.
+- Live-check Discover filters and shareable trip links on the published web app.
 - Run the real-organizer walkthrough near launch, as Vivek requested.
 
 ## Where to resume
