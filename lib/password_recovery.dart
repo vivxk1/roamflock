@@ -9,7 +9,7 @@ bool isPasswordRecoveryType(String? type) =>
     type == 'recovery' || type == AuthChangeEvent.passwordRecovery.name;
 
 bool isPasswordResetLink(Uri uri) =>
-    uri.queryParameters['reset_password'] == '1';
+    uri.queryParameters.containsKey('reset_password');
 /// The base app URL to return to after an email confirmation, keeping any
 /// platform access code needed to open the hosted web app.
 String appAuthRedirect(Uri uri) {
