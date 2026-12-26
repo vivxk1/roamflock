@@ -34,12 +34,11 @@ The report inbox records review notes and resolved or dismissed outcomes. Accoun
 
 Host member controls have been implemented and locally tested. The migration `supabase/migrations/20261218000000_host_member_controls.sql` has been applied to the shared backend, confirmed on December 26, 2026. In a hosted trip, open Trip group → Manage members. Only the host can remove a current guest or allow a removed guest to rejoin. Removal frees a place, blocks rejoining that trip, and revokes new group, chat, profile and album access unless another shared trip or reviewer permission independently grants access. Previously issued photo links can remain usable for up to five minutes, and already downloaded content cannot be recalled. Future commitments are withdrawn; confirmed past attendance is preserved. Allow rejoining restores permission only, so the traveller must join again subject to listing and capacity.
 
-The remaining live check is to use two accounts to remove a guest, verify joining is rejected, allow rejoining, and join again. These controls are trip-specific; global account bans and member blocking are separate future work.
+The two-account walkthrough for host controls (remove a guest, verify rejoining is blocked, allow rejoining, and join again) was confirmed working on December 26, 2026. These controls are trip-specific; global account bans and member blocking are separate future work.
 
 ## Remaining before launch
 
 - Check the whole experience on phones, including forms, Discover filters, chat, and photo uploads.
-- Complete the host-controls two-account walkthrough.
 - Live-check Discover filters and shareable trip links on the published web app.
 - Run the real-organizer walkthrough near launch, as Vivek requested.
 
