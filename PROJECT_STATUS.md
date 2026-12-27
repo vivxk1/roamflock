@@ -25,7 +25,7 @@ RoamFlock helps travellers discover a trip, meet its group, and commit when they
 
 - Attendance history and rating have automated checks. A completed real trip has yet to be used for the complete host-and-traveller confirmation flow.
 - Password recovery has request, callback, expired-link, and new-password checks. The real email-to-new-login flow was confirmed working smoothly on the published web app on December 26, 2026.
-- Discover filters for starting city, travel style, available places, maximum budget per guest, and trip dates are confirmed working on the published web app (December 27, 2026), including combinations with search, clearing filters, and joining from a filtered list. The 21+ trip live pagination check has not been done; the automated widget test covers 25 trips with a match on page 2.
+- Discover filters for starting city, travel style, available places, maximum budget per guest, and trip dates are confirmed working on the published web app (December 27, 2026), including combinations with search, clearing filters, joining from a filtered list, and pre-pagination filtering with 22 listed trips where the match sits on page 2.
 - Shareable trip links have automated checks. Every trip has a link that carries its id, the link opens the trip preview for the person who receives it, and joining from that preview works. The link still needs a live check on the published web app.
 
 Attendance percentages use guest-trip outcomes agreed by both the host and traveller. Early withdrawals, cancellations, and conflicting reports stay out of the percentage.
@@ -39,17 +39,16 @@ The two-account walkthrough for host controls (remove a guest, verify rejoining 
 ## Remaining before launch
 
 - Check the whole experience on phones, including forms, chat, and photo uploads.
-- Live-check Discover filter pagination with 21+ listed trips, and a shareable trip link on the published web app.
+- Live-check a shareable trip link on the published web app.
 - Run the real-organizer walkthrough near launch, as Vivek requested.
 
 ## Where to resume
 
 Vivek is developing RoamFlock solo. The next steps are in order.
 
-1. Live-check Discover filter pagination with 21+ listed trips (a matching trip beyond the first 20 by `created_at desc`).
-2. Live-check a shareable trip link end to end on the published web app, from a fresh browser or the second account.
-3. Check forms, chat, and photo uploads on a phone.
-4. Run the real-organizer walkthrough near launch, as Vivek requested.
+1. Live-check a shareable trip link end to end on the published web app, from a fresh browser or the second account.
+2. Check forms, chat, and photo uploads on a phone.
+3. Run the real-organizer walkthrough near launch, as Vivek requested.
 
 ## First walkthrough
 
