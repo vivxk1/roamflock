@@ -1,6 +1,6 @@
 # RoamFlock project status
 
-Updated December 26, 2026.
+Updated December 27, 2026.
 
 RoamFlock helps travellers discover a trip, meet its group, and commit when they are ready to go. Vivek has been testing the app with two accounts. The current demo trip is Goa 2027.
 
@@ -39,16 +39,16 @@ The two-account walkthrough for host controls (remove a guest, verify rejoining 
 ## Remaining before launch
 
 - Check the whole experience on phones, including forms, chat, and photo uploads.
-- Republish the web build once so the `reset_password=2` hosted-link fix on `main` is live.
 - Run the real-organizer walkthrough near launch, as Vivek requested.
+
+The hosted `reset_password` fix on `main` was already republished and confirmed working smoothly on December 26, 2026. README screenshots of the live landing and sign-up screens were captured on December 27, 2026 in `docs/screenshots`.
 
 ## Where to resume
 
 Vivek is developing RoamFlock solo. The next steps are in order.
 
-1. Republish the web build so `main`'s hosted reset-link fix is live.
-2. Check forms, chat, and photo uploads on a phone.
-3. Run the real-organizer walkthrough near launch, as Vivek requested.
+1. Check forms, chat, and photo uploads on a phone.
+2. Run the real-organizer walkthrough near launch, as Vivek requested.
 
 ## First walkthrough
 

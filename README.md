@@ -11,6 +11,14 @@
 - Two-stage join/commit rosters with guest counts excluding the host, optional guest limits, and host-controlled guest removal that revokes group, chat, profile and album access and lets the host decide whether rejoining is allowed.
 - Mutually confirmed attendance history that excludes withdrawals, cancellations and conflicting reports; group chat, photo archive, packing lists, budgets, expenses, traveller profiles and a private report-review inbox.
 
+## Screenshots
+
+Captured from the published web app:
+
+| Landing (desktop) | Landing (mobile) | Account creation |
+| --- | --- | --- |
+| ![RoamFlock landing on desktop](docs/screenshots/landing-desktop.jpg) | ![RoamFlock landing on mobile](docs/screenshots/landing-mobile.jpg) | ![RoamFlock sign-up form](docs/screenshots/02-sign-up-mobile.jpg) |
+
 Start with [Project status](PROJECT_STATUS.md) for completed features, pending checks, and where to resume.
 
 ## Run locally
