@@ -1,8 +1,15 @@
 # RoamFlock
 
-RoamFlock helps travellers discover trips, meet a group, and commit when they are ready to go.
+**Commitment-first group travel.** RoamFlock helps travellers discover trips, meet a group, and commit when they are ready to go — treating "in the group chat" and "actually going" as separate facts, and building a confirmed attendance record only from trips both the host and traveller agree took place.
 
-The app includes trip previews, itineraries, guest limits, commitments, confirmed attendance records, group chat, traveller profiles, shared photos, packing lists, budgets, expenses, and private report review.
+**Live demo:** https://wbapp-ukwzxxxmfny1jbhny8wt2b.app.workbuddy.cc/?sharecode=I3QS744Q3S
+
+**Stack:** Flutter / Dart client · Supabase Postgres, Auth, Storage, RLS policies and security-definer RPCs · 20+ dated SQL migrations · 41 automated tests.
+
+**Highlights**
+- Public trip discovery with starting-city, travel-style, availability, budget and date filters applied *before* pagination, so matches on later pages are never missed.
+- Two-stage join/commit rosters with guest counts excluding the host, optional guest limits, and host-controlled guest removal that revokes group, chat, profile and album access and lets the host decide whether rejoining is allowed.
+- Mutually confirmed attendance history that excludes withdrawals, cancellations and conflicting reports; group chat, photo archive, packing lists, budgets, expenses, traveller profiles and a private report-review inbox.
 
 Start with [Project status](PROJECT_STATUS.md) for completed features, pending checks, and where to resume.
 
@@ -35,6 +42,6 @@ Database changes belong in a new, dated SQL migration under `supabase/migrations
 
 Report review is restricted to designated reviewer accounts. The reporting migration configures the project owner's reviewer account. A separate backend needs its own reviewer account configured.
 
-Password recovery uses the redirect `http://localhost:3000/?reset_password=1` during local development. Add that URL to the Supabase Authentication redirect list when configuring a separate backend.
+Password recovery uses the redirect `http://localhost:3000/?reset_password=1` during local development. For the hosted web app, add `https://<your-host>/**` to the Supabase Authentication redirect list so email confirmations and password resets return to the app.
 
 Keep local environment files and private credentials outside commits. The repository's ignore rules cover local environment files, signing keys, and generated build files.
