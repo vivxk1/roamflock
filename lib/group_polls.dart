@@ -1,7 +1,13 @@
 part of 'trips.dart';
 
+class GroupPollsSnapshot {
+  const GroupPollsSnapshot(this.isHost, this.polls);
+  final bool isHost;
+  final List<TripData> polls;
+}
+
 abstract interface class GroupPollsData {
-  Future<List<TripData>> polls(String trip);
+  Future<GroupPollsSnapshot> polls(String trip);
   Future<void> create(String trip, String question, List<String> options);
   Future<void> vote(String poll, String option);
   Future<void> setClosed(String poll, bool closed);
@@ -12,12 +18,15 @@ class GroupPollsStore implements GroupPollsData {
   final SupabaseClient client;
 
   @override
-  Future<List<TripData>> polls(String trip) async {
-    final rows = await client.rpc<List<dynamic>>(
+  Future<GroupPollsSnapshot> polls(String trip) async {
+    final data = await client.rpc<TripData>(
       'trip_polls_feed',
       params: {'p_trip': trip},
     );
-    return rows.cast<TripData>();
+    return GroupPollsSnapshot(
+      data['is_host'] == true,
+      (data['polls'] as List? ?? const []).cast<TripData>(),
+    );
   }
 
   @override
@@ -85,7 +94,7 @@ class GroupPollsScreen extends StatefulWidget {
 }
 
 class _GroupPollsScreenState extends State<GroupPollsScreen> {
-  late Future<List<TripData>> polls = widget.store.polls(widget.trip);
+  late Future<GroupPollsSnapshot> polls = widget.store.polls(widget.trip);
   bool busy = false;
 
   void refresh() {
@@ -135,11 +144,10 @@ class _GroupPollsScreenState extends State<GroupPollsScreen> {
         ),
       ],
     ),
-    floatingActionButton: FutureBuilder<List<TripData>>(
+    floatingActionButton: FutureBuilder<GroupPollsSnapshot>(
       future: polls,
       builder: (context, snapshot) {
-        final rows = snapshot.data;
-        if (rows == null || !rows.any((poll) => poll['is_host'] == true)) {
+        if (snapshot.data?.isHost != true) {
           return const SizedBox.shrink();
         }
         return FloatingActionButton.extended(
@@ -153,7 +161,7 @@ class _GroupPollsScreenState extends State<GroupPollsScreen> {
       child: Center(
         child: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 640),
-          child: FutureBuilder<List<TripData>>(
+          child: FutureBuilder<GroupPollsSnapshot>(
             future: polls,
             builder: (context, snapshot) {
               if (snapshot.connectionState != ConnectionState.done) {
@@ -167,7 +175,7 @@ class _GroupPollsScreenState extends State<GroupPollsScreen> {
                   ),
                 );
               }
-              final rows = snapshot.requireData;
+              final rows = snapshot.requireData.polls;
               return ListView(
                 padding: const EdgeInsets.fromLTRB(24, 24, 24, 96),
                 children: [

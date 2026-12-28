@@ -20,22 +20,25 @@ class _Polls implements GroupPollsData {
   Completer<void>? pending;
 
   @override
-  Future<List<TripData>> polls(String trip) async {
+  Future<GroupPollsSnapshot> polls(String trip) async {
     if (failLoad) throw StateError('Offline');
-    return rows
-        .map(
-          (row) => TripData.from(
-            {
-              ...row,
-              'is_host': isHost,
-              'options': [
-                for (final option in (row['options'] as List).cast<TripData>())
-                  TripData.from(option),
-              ],
-            },
-          ),
-        )
-        .toList();
+    return GroupPollsSnapshot(
+      isHost,
+      rows
+          .map(
+            (row) => TripData.from(
+              {
+                ...row,
+                'is_host': isHost,
+                'options': [
+                  for (final option in (row['options'] as List).cast<TripData>())
+                    TripData.from(option),
+                ],
+              },
+            ),
+          )
+          .toList(),
+    );
   }
 
   @override
@@ -176,6 +179,25 @@ void main() {
     await tap(tester, 'Reopen poll');
     expect(store.lastClosed, false);
     expect(find.widgetWithText(TextButton, 'Vote'), findsNWidgets(2));
+  });
+
+  testWidgets('Host can create the first poll when no polls exist', (
+    tester,
+  ) async {
+    final store = _Polls(const []);
+    await open(tester, store);
+    expect(find.text('No polls yet.'), findsOneWidget);
+    expect(find.text('New poll'), findsOneWidget);
+    await tap(tester, 'New poll');
+    await tester.enterText(find.widgetWithText(TextField, 'Question'), 'First?');
+    await tester.enterText(
+      find.widgetWithText(TextField, 'Options (one per line)'),
+      'Yes\nNo',
+    );
+    await tester.pumpAndSettle();
+    await tap(tester, 'Create poll');
+    expect(store.created, 1);
+    expect(store.lastOptions, ['Yes', 'No']);
   });
 
   testWidgets('Host creates a poll; duplicate or single options are rejected', (
