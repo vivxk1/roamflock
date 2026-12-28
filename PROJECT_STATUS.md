@@ -27,7 +27,7 @@ RoamFlock helps travellers discover a trip, meet its group, and commit when they
 - Password recovery has request, callback, expired-link, and new-password checks. The real email-to-new-login flow was confirmed working smoothly on the published web app on December 26, 2026.
 - Discover filters for starting city, travel style, available places, maximum budget per guest, and trip dates are confirmed working on the published web app (December 27, 2026), including combinations with search, clearing filters, joining from a filtered list, and pre-pagination filtering with 22 listed trips where the match sits on page 2.
 - Shareable trip links have automated checks and were confirmed working on the published web app (December 26, 2026). Every trip has a link that carries its id and the hosted access code; opening it shows the trip preview and joining from that preview works.
-- Group polls / activity voting (`feature/group-polls`, December 28, 2026): 9 new widget tests plus a dated migration `20261228000000_group_polls.sql`. The migration must be applied to Supabase before live testing; the branch has not been merged into `main` yet.
+- Group polls / activity voting (`feature/group-polls`, December 28, 2026): 11 new widget tests (including small-phone layouts at 393×852 and 320×568) plus a dated migration `20261228000000_group_polls.sql`. The migration must be applied to Supabase before live testing; the branch has not been merged into `main` yet.
 
 Attendance percentages use guest-trip outcomes agreed by both the host and traveller. Early withdrawals, cancellations, and conflicting reports stay out of the percentage.
 

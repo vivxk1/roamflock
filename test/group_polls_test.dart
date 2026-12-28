@@ -253,4 +253,32 @@ void main() {
     await tap(tester, 'Couldn’t load polls. Retry');
     expect(find.text('Which activity first?'), findsOneWidget);
   });
+
+  for (final size in [const Size(393, 852), const Size(320, 568)]) {
+    testWidgets('Group polls and editor fit small phones at $size', (
+      tester,
+    ) async {
+      await tester.binding.setSurfaceSize(size);
+      addTearDown(() => tester.binding.setSurfaceSize(null));
+      final busyPoll = TripData.from({
+        ..._samplePoll(),
+        'options': [
+          for (var i = 1; i <= 6; i++)
+            {
+              'id': 'o$i',
+              'label': 'Activity option number $i with a longer name',
+              'votes': 2,
+              'voters': ['Vivek', 'Sanket', 'Asha', 'Riya'],
+            },
+        ],
+        'total_votes': 12,
+      });
+      await open(tester, _Polls([busyPoll]));
+      expect(find.text('Which activity first?'), findsOneWidget);
+      await tap(tester, 'New poll');
+      expect(find.text('New group poll'), findsOneWidget);
+      await tap(tester, 'Cancel');
+      expect(tester.takeException(), isNull);
+    });
+  }
 }
