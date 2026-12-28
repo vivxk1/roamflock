@@ -19,13 +19,17 @@ class GroupPollsStore implements GroupPollsData {
 
   @override
   Future<GroupPollsSnapshot> polls(String trip) async {
-    final data = await client.rpc<TripData>(
+    final data = await client.rpc<dynamic>(
       'trip_polls_feed',
       params: {'p_trip': trip},
     );
+    if (data is! Map) {
+      throw StateError('Unexpected polls response from Supabase.');
+    }
+    final row = data.cast<String, dynamic>();
     return GroupPollsSnapshot(
-      data['is_host'] == true,
-      (data['polls'] as List? ?? const []).cast<TripData>(),
+      row['is_host'] == true,
+      (row['polls'] as List? ?? const []).cast<TripData>(),
     );
   }
 
@@ -169,9 +173,18 @@ class _GroupPollsScreenState extends State<GroupPollsScreen> {
               }
               if (snapshot.hasError) {
                 return Center(
-                  child: TextButton(
-                    onPressed: refresh,
-                    child: const Text('Couldn’t load polls. Retry'),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Text(
+                        _message(snapshot.error, 'Couldn’t load polls.'),
+                        textAlign: TextAlign.center,
+                      ),
+                      TextButton(
+                        onPressed: refresh,
+                        child: const Text('Retry'),
+                      ),
+                    ],
                   ),
                 );
               }
