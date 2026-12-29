@@ -364,6 +364,7 @@ Future<void> openTripGroup(
       tripId: tripId,
       chat: store is CommunityStore ? TripChatStore(store.client) : null,
       photos: store is CommunityStore ? TripPhotoStore(store.client) : null,
+      polls: store is CommunityStore ? GroupPollsStore(store.client) : null,
       attendance: store is AttendanceData ? store as AttendanceData : null,
     ),
   ),
@@ -841,11 +842,13 @@ class _GroupScreen extends StatefulWidget {
     required this.attendance,
     required this.photos,
     required this.chat,
+    required this.polls,
   });
   final String tripId;
   final AttendanceData? attendance;
   final TripPhotoStore? photos;
   final TripChatData? chat;
+  final GroupPollsData? polls;
   final Future<TripData?> Function() load;
   @override
   State<_GroupScreen> createState() => _GroupScreenState();
@@ -947,6 +950,23 @@ class _GroupScreenState extends State<_GroupScreen> {
                               tripName: trip['name'],
                               tripId: widget.tripId,
                               store: photos,
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                  if (widget.polls case final polls?)
+                    Align(
+                      alignment: Alignment.centerLeft,
+                      child: OutlinedButton.icon(
+                        icon: const Icon(Icons.poll_outlined),
+                        label: const Text('Group polls'),
+                        onPressed: () => Navigator.of(context).push<void>(
+                          MaterialPageRoute(
+                            builder: (_) => GroupPollsScreen(
+                              store: polls,
+                              trip: widget.tripId,
+                              tripName: trip['name'],
                             ),
                           ),
                         ),

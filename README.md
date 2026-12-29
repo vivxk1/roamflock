@@ -4,12 +4,12 @@
 
 **Live demo:** https://wbapp-ukwzxxxmfny1jbhny8wt2b.app.workbuddy.cc/?sharecode=I3QS744Q3S
 
-**Stack:** Flutter / Dart client · Supabase Postgres, Auth, Storage, RLS policies and security-definer RPCs · 20+ dated SQL migrations · 41 automated tests.
+**Stack:** Flutter / Dart client · Supabase Postgres, Auth, Storage, RLS policies and security-definer RPCs · 20+ dated SQL migrations · 58 automated tests.
 
 **Highlights**
 - Public trip discovery with starting-city, travel-style, availability, budget and date filters applied *before* pagination, so matches on later pages are never missed.
 - Two-stage join/commit rosters with guest counts excluding the host, optional guest limits, and host-controlled guest removal that revokes group, chat, profile and album access and lets the host decide whether rejoining is allowed.
-- Mutually confirmed attendance history that excludes withdrawals, cancellations and conflicting reports; group chat, photo archive, packing lists, budgets, expenses, traveller profiles and a private report-review inbox.
+- Mutually confirmed attendance history that excludes withdrawals, cancellations and conflicting reports; group chat, photo archive, group polls, packing lists, budgets, expenses, traveller profiles and a private report-review inbox.
 
 ## Screenshots
 
