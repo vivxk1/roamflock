@@ -270,7 +270,7 @@ void main() {
   testWidgets('Poll load error can be retried', (tester) async {
     final store = _Polls([_samplePoll()])..failLoad = true;
     await open(tester, store);
-    expect(find.text('Couldn’t load polls.'), findsOneWidget);
+    expect(find.text('Couldn’t load polls: Offline'), findsOneWidget);
     expect(find.text('Retry'), findsOneWidget);
     store.failLoad = false;
     await tap(tester, 'Retry');

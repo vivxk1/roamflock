@@ -82,6 +82,25 @@ int pollPercent(int votes, int total) {
 bool pollCanVote(TripData poll) =>
     poll['can_vote'] == true && poll['closed'] != true;
 
+String _pollErrorMessage(Object? error) {
+  if (error is PostgrestException) {
+    final detail = error.message.trim();
+    final code = error.code?.trim();
+    if (detail.isNotEmpty) {
+      return code == null || detail.contains(code)
+          ? 'Couldn’t load polls: $detail'
+          : 'Couldn’t load polls: $detail ($code)';
+    }
+    if (code != null && code.isNotEmpty) {
+      return 'Couldn’t load polls: $code';
+    }
+  }
+  if (error is StateError) {
+    return 'Couldn’t load polls: ${error.message}';
+  }
+  return 'Couldn’t load polls. Retry';
+}
+
 class GroupPollsScreen extends StatefulWidget {
   const GroupPollsScreen({
     super.key,
@@ -177,7 +196,7 @@ class _GroupPollsScreenState extends State<GroupPollsScreen> {
                     mainAxisSize: MainAxisSize.min,
                     children: [
                       Text(
-                        _message(snapshot.error, 'Couldn’t load polls.'),
+                        _pollErrorMessage(snapshot.error),
                         textAlign: TextAlign.center,
                       ),
                       TextButton(
