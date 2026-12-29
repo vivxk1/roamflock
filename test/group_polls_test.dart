@@ -159,7 +159,7 @@ void main() {
   testWidgets('Voting records the choice and updates results', (tester) async {
     final store = _Polls([_samplePoll()]);
     await open(tester, store);
-    await tester.tap(find.widgetWithText(TextButton, 'Vote').last);
+    await tester.tap(find.text('Vote').last);
     await tester.pumpAndSettle();
     expect(store.lastVote, 'o2');
     expect(store.votes, 1);
@@ -168,17 +168,27 @@ void main() {
     expect(find.text('2 (50%)'), findsNWidgets(2));
   });
 
+  testWidgets('Tapping an option label also records the vote', (tester) async {
+    final store = _Polls([_samplePoll()]);
+    await open(tester, store);
+    await tap(tester, 'Sunset hike');
+    await tester.pumpAndSettle();
+    expect(store.lastVote, 'o2');
+    expect(store.votes, 1);
+    expect(find.text('Sunset hike · Your vote'), findsOneWidget);
+  });
+
   testWidgets('Closed poll cannot be voted on; host can reopen it', (
     tester,
   ) async {
     final store = _Polls([_samplePoll(closed: true)]);
     await open(tester, store);
     expect(find.text('Closed'), findsOneWidget);
-    expect(find.widgetWithText(TextButton, 'Vote'), findsNothing);
+    expect(find.text('Vote'), findsNothing);
     expect(find.text('Reopen poll'), findsOneWidget);
     await tap(tester, 'Reopen poll');
     expect(store.lastClosed, false);
-    expect(find.widgetWithText(TextButton, 'Vote'), findsNWidgets(2));
+    expect(find.text('Vote'), findsNWidgets(2));
   });
 
   testWidgets('Host can create the first poll when no polls exist', (
@@ -238,9 +248,9 @@ void main() {
     await open(tester, store);
     expect(find.text('New poll'), findsNothing);
     expect(find.text('Close poll'), findsNothing);
-    await tester.tap(find.widgetWithText(TextButton, 'Vote').last);
+    await tester.tap(find.text('Vote').last);
     await tester.pumpAndSettle();
-    expect(find.text('Couldn’t record your vote. Try again.'), findsOneWidget);
+    expect(find.text('Couldn’t record your vote. Offline'), findsOneWidget);
     expect(find.text('Sunset hike · Your vote'), findsNothing);
   });
 
@@ -249,7 +259,7 @@ void main() {
   ) async {
     final store = _Polls([_samplePoll()])..pending = Completer<void>();
     await open(tester, store);
-    await tester.tap(find.widgetWithText(TextButton, 'Vote').last);
+    await tester.tap(find.text('Vote').last);
     await tester.pumpAndSettle();
     expect(
       tester
@@ -270,7 +280,7 @@ void main() {
   testWidgets('Poll load error can be retried', (tester) async {
     final store = _Polls([_samplePoll()])..failLoad = true;
     await open(tester, store);
-    expect(find.text('Couldn’t load polls: Offline'), findsOneWidget);
+    expect(find.text('Couldn’t load polls. Offline'), findsOneWidget);
     expect(find.text('Retry'), findsOneWidget);
     store.failLoad = false;
     await tap(tester, 'Retry');

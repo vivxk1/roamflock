@@ -82,23 +82,23 @@ int pollPercent(int votes, int total) {
 bool pollCanVote(TripData poll) =>
     poll['can_vote'] == true && poll['closed'] != true;
 
-String _pollErrorMessage(Object? error) {
+String _pollErrorMessage(Object? error, [String fallback = 'Couldn’t load polls.']) {
   if (error is PostgrestException) {
     final detail = error.message.trim();
     final code = error.code?.trim();
     if (detail.isNotEmpty) {
       return code == null || detail.contains(code)
-          ? 'Couldn’t load polls: $detail'
-          : 'Couldn’t load polls: $detail ($code)';
+          ? '$fallback $detail'
+          : '$fallback $detail ($code)';
     }
     if (code != null && code.isNotEmpty) {
-      return 'Couldn’t load polls: $code';
+      return '$fallback $code';
     }
   }
-  if (error is StateError) {
-    return 'Couldn’t load polls: ${error.message}';
+  if (error is StateError && error.message.isNotEmpty) {
+    return '$fallback ${error.message}';
   }
-  return 'Couldn’t load polls. Retry';
+  return fallback;
 }
 
 class GroupPollsScreen extends StatefulWidget {
@@ -134,11 +134,11 @@ class _GroupPollsScreenState extends State<GroupPollsScreen> {
       await operation();
       if (!mounted) return;
       refresh();
-    } catch (_) {
+    } catch (error) {
       if (!mounted) return;
       ScaffoldMessenger.of(
         context,
-      ).showSnackBar(SnackBar(content: Text(errorText)));
+      ).showSnackBar(SnackBar(content: Text(_pollErrorMessage(error, errorText))));
     } finally {
       if (mounted) setState(() => busy = false);
     }
@@ -227,7 +227,7 @@ class _GroupPollsScreenState extends State<GroupPollsScreen> {
                       busy: busy,
                       onVote: (option) => run(
                         () => widget.store.vote(poll['id'] as String, option),
-                        'Couldn’t record your vote. Try again.',
+                        'Couldn’t record your vote.',
                       ),
                       onClose: (closed) => run(
                         () => widget.store.setClosed(
@@ -337,26 +337,42 @@ class _PollOption extends StatelessWidget {
     final voters = (option['voters'] as List? ?? const [])
         .cast<String>()
         .join(', ');
+    final canTap = canVote && !selected;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Row(
-          children: [
-            Expanded(
-              child: Text(
-                '${option['label']}${selected ? ' · Your vote' : ''}',
-                style: selected
-                    ? const TextStyle(fontWeight: FontWeight.w700)
-                    : null,
-              ),
+        InkWell(
+          onTap: canTap ? onVote : null,
+          borderRadius: BorderRadius.circular(8),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(vertical: 4),
+            child: Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    '${option['label']}${selected ? ' · Your vote' : ''}',
+                    style: selected
+                        ? const TextStyle(fontWeight: FontWeight.w700)
+                        : null,
+                  ),
+                ),
+                Text('$votes ($percent%)'),
+                if (canVote)
+                  Padding(
+                    padding: const EdgeInsets.only(left: 12),
+                    child: Text(
+                      selected ? 'Voted' : 'Vote',
+                      style: TextStyle(
+                        color: canTap
+                            ? Theme.of(context).colorScheme.primary
+                            : Theme.of(context).disabledColor,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                  ),
+              ],
             ),
-            Text('$votes ($percent%)'),
-            if (canVote)
-              TextButton(
-                onPressed: selected ? null : onVote,
-                child: const Text('Vote'),
-              ),
-          ],
+          ),
         ),
         LinearProgressIndicator(value: percent / 100),
         if (voters.isNotEmpty)
