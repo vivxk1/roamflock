@@ -28,7 +28,7 @@ RoamFlock helps travellers discover a trip, meet its group, and commit when they
 - Password recovery has request, callback, expired-link, and new-password checks. The real email-to-new-login flow was confirmed working smoothly on the published web app on December 26, 2026.
 - Discover filters for starting city, travel style, available places, maximum budget per guest, and trip dates are confirmed working on the published web app (December 27, 2026), including combinations with search, clearing filters, joining from a filtered list, and pre-pagination filtering with 22 listed trips where the match sits on page 2.
 - Shareable trip links have automated checks and were confirmed working on the published web app (December 26, 2026). Every trip has a link that carries its id and the hosted access code; opening it shows the trip preview and joining from that preview works.
-- Group polls / activity voting (merged into `main` on December 30, 2026): 12 widget tests plus dated migrations `20261228000000_group_polls.sql` and `20261228000001_group_polls_host_flag.sql`. Both migrations were applied to the shared Supabase project and all three tables plus four RPCs were confirmed live with correct permission boundaries. The full two-account walkthrough (host creates first poll, guest votes and changes vote, host closes/reopens, guest has no host controls) passed on December 30, 2026. The hosted web link still needs a republish to include Group polls.
+- Group polls / activity voting (merged into `main` on December 30, 2026): 12 widget tests plus dated migrations `20261228000000_group_polls.sql` and `20261228000001_group_polls_host_flag.sql`. Both migrations were applied to the shared Supabase project and all three tables plus four RPCs were confirmed live with correct permission boundaries. The full two-account walkthrough (host creates first poll, guest votes and changes vote, host closes/reopens, guest has no host controls) passed on December 30, 2026. Republished to the hosted web link the same day and verified live.
 - Small-phone layout coverage (December 28, 2026): 6 widget tests at 393×852 and 320×568 covering the trip create form, chat with composer, photo archive uploads, and the group polls screen/editor. No overflow or layout exceptions; a real-device pass is still recommended.
 
 Attendance percentages use guest-trip outcomes agreed by both the host and traveller. Early withdrawals, cancellations, and conflicting reports stay out of the percentage.
@@ -41,7 +41,6 @@ The two-account walkthrough for host controls (remove a guest, verify rejoining 
 
 ## Remaining before launch
 
-- Republish the web build so the Group polls merge on `main` is live on the hosted link.
 - Check the whole experience on phones, including forms, chat, and photo uploads.
 - Run the real-organizer walkthrough near launch, as Vivek requested.
 
@@ -51,9 +50,8 @@ The hosted `reset_password` fix on `main` was already republished and confirmed 
 
 Vivek is developing RoamFlock solo. The next steps are in order.
 
-1. Republish the web build so Group polls is live on the hosted link.
-2. Check forms, chat, and photo uploads on a phone.
-3. Run the real-organizer walkthrough near launch, as Vivek requested.
+1. Check forms, chat, and photo uploads on a phone.
+2. Run the real-organizer walkthrough near launch, as Vivek requested.
 
 ## First walkthrough
 
