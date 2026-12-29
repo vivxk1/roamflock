@@ -4,7 +4,7 @@
 
 **Live demo:** https://wbapp-ukwzxxxmfny1jbhny8wt2b.app.workbuddy.cc/?sharecode=I3QS744Q3S
 
-**Stack:** Flutter / Dart client · Supabase Postgres, Auth, Storage, RLS policies and security-definer RPCs · 20+ dated SQL migrations · 58 automated tests.
+**Stack:** Flutter / Dart client · Supabase Postgres, Auth, Storage, RLS policies and security-definer RPCs · 22 dated SQL migrations · 60 automated tests.
 
 **Highlights**
 - Public trip discovery with starting-city, travel-style, availability, budget and date filters applied *before* pagination, so matches on later pages are never missed.
