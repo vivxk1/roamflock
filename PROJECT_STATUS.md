@@ -30,6 +30,7 @@ RoamFlock helps travellers discover a trip, meet its group, and commit when they
 - Shareable trip links have automated checks and were confirmed working on the published web app (December 26, 2026). Every trip has a link that carries its id and the hosted access code; opening it shows the trip preview and joining from that preview works.
 - Group polls / activity voting (merged into `main` on December 30, 2026): 12 widget tests plus dated migrations `20261228000000_group_polls.sql` and `20261228000001_group_polls_host_flag.sql`. Both migrations were applied to the shared Supabase project and all three tables plus four RPCs were confirmed live with correct permission boundaries. The full two-account walkthrough (host creates first poll, guest votes and changes vote, host closes/reopens, guest has no host controls) passed on December 30, 2026. Republished to the hosted web link the same day and verified live.
 - Small-phone layout coverage (December 28, 2026): 6 widget tests at 393×852 and 320×568 covering the trip create form, chat with composer, photo archive uploads, and the group polls screen/editor. No overflow or layout exceptions; a real-device pass is still recommended.
+- Expense settlement and custom splits (`feature/expense-settlement`, December 30, 2026): 10 new widget/unit tests plus dated migration `20261230000000_expense_settlement.sql`. The migration must be applied to Supabase before live testing; the branch has not been merged into `main` yet.
 
 Attendance percentages use guest-trip outcomes agreed by both the host and traveller. Early withdrawals, cancellations, and conflicting reports stay out of the percentage.
 
@@ -41,6 +42,7 @@ The two-account walkthrough for host controls (remove a guest, verify rejoining 
 
 ## Remaining before launch
 
+- Apply `20261230000000_expense_settlement.sql` and two-account test custom splits and settle up, then merge `feature/expense-settlement` into `main` and republish.
 - Check the whole experience on phones, including forms, chat, and photo uploads.
 - Run the real-organizer walkthrough near launch, as Vivek requested.
 
@@ -50,8 +52,9 @@ The hosted `reset_password` fix on `main` was already republished and confirmed 
 
 Vivek is developing RoamFlock solo. The next steps are in order.
 
-1. Check forms, chat, and photo uploads on a phone.
-2. Run the real-organizer walkthrough near launch, as Vivek requested.
+1. Apply the expense-settlement migration and two-account test custom splits and settle up; merge the branch and republish.
+2. Check forms, chat, and photo uploads on a phone.
+3. Run the real-organizer walkthrough near launch, as Vivek requested.
 
 ## First walkthrough
 

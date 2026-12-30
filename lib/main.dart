@@ -593,6 +593,15 @@ class SessionGate extends StatelessWidget {
                             'amount_paise': amount,
                           }, ignoreDuplicates: true);
                         },
+                        onSettleUp: () => Navigator.of(context).push<void>(
+                          MaterialPageRoute(
+                            builder: (_) => ExpenseSplitsScreen(
+                              store: ExpenseSplitsStore(client),
+                              trip: trip['id'] as String,
+                              tripName: trip['name'] as String? ?? 'Trip',
+                            ),
+                          ),
+                        ),
                       ),
                     ],
                   ),

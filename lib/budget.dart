@@ -22,6 +22,7 @@ class TripBudget extends StatefulWidget {
     required this.addExpense,
     required this.updateExpense,
     required this.removeExpense,
+    this.onSettleUp,
   });
   final Future<BudgetSnapshot> Function(int offset, int count) load;
   final Future<void> Function(int amount) setBudget;
@@ -29,6 +30,7 @@ class TripBudget extends StatefulWidget {
 
   final Future<void> Function(String id, TripData changes) updateExpense;
   final Future<void> Function(TripData expense) removeExpense;
+  final VoidCallback? onSettleUp;
 
   @override
   State<TripBudget> createState() => _TripBudgetState();
@@ -141,6 +143,12 @@ class _TripBudgetState extends State<TripBudget> {
                     icon: const Icon(Icons.add),
                     label: const Text('Add expense'),
                   ),
+                  if (widget.onSettleUp != null)
+                    OutlinedButton.icon(
+                      onPressed: widget.onSettleUp,
+                      icon: const Icon(Icons.payments_outlined),
+                      label: const Text('Settle up'),
+                    ),
                 ],
               ),
               if (budget.recent.isNotEmpty) ...[
